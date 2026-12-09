@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .flash { background: #eef6ff; border: 1px solid #b6d4fe; padding: .6rem 1rem; border-radius: 6px; margin: 1rem 0; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  @media (max-width: 700px) { .charts { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #eee; }
+  td.amt { text-align: right; font-variant-numeric: tabular-nums; }
+  select, button { padding: .3rem .5rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Expense Tracker</h1>
+  <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".csv" required>
+    <button>Import CSV</button>
+  </form>
+</header>
+
+{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+
+<form method="get">
+  <label>Month:
+    <select name="month" onchange="this.form.submit()">
+      <option value="">All time</option>
+      {% for m in months %}<option value="{{ m }}" {{ 'selected' if m == month }}>{{ m }}</option>{% endfor %}
+    </select>
+  </label>
+  <strong style="margin-left:1rem">Total spent: {{ "%.2f"|format(total) }}</strong>
+</form>
+
+<div class="charts">
+  <div><canvas id="catChart"></canvas></div>
+  <div><canvas id="monthChart"></canvas></div>
+</div>
+
+<table>
+  <tr><th>Date</th><th>Description</th><th>Category</th><th style="text-align:right">Amount</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.date }}</td>
+    <td>{{ r.description }}</td>
+    <td>
+      <form action="{{ url_for('recategorize', tx_id=r.id) }}" method="post">
+        <select name="category" onchange="this.form.submit()">
+          {% for c in categories %}<option {{ 'selected' if c == r.category }}>{{ c }}</option>{% endfor %}
+        </select>
+      </form>
+    </td>
+    <td class="amt">{{ "%.2f"|format(r.amount) }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4">No expenses yet. Import a bank statement CSV to get started.</td></tr>
+  {% endfor %}
+</table>
+
+<script>
+const cat = {{ cat_data|safe }};
+const mon = {{ month_data|safe }};
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: { labels: Object.keys(cat), datasets: [{ data: Object.values(cat) }] },
+  options: { plugins: { title: { display: true, text: 'Spending by category' } } }
+});
+new Chart(document.getElementById('monthChart'), {
+  type: 'bar',
+  data: { labels: Object.keys(mon), datasets: [{ label: 'Spent', data: Object.values(mon) }] },
+  options: { plugins: { title: { display: true, text: 'Spending by month' }, legend: { display: false } } }
+});
+</script>
+</body>
+</html>
