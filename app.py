@@ -12,7 +12,7 @@ DB_PATH = "expenses.db"
 
 # Keyword -> category. Extend this with the merchants YOU actually spend on.
 CATEGORY_RULES = {
-    "Food": ["swiggy", "zomato", "restaurant", "cafe", "dominos", "mcdonald", "kfc"],
+    "Food": ["swiggy", "zomato", "restaurant", "cafe", "dominos", "mcdonald", "kfc","chai"],
     "Travel": ["uber", "ola", "irctc", "redbus", "metro", "petrol", "fuel"],
     "Shopping": ["amazon", "flipkart", "myntra", "ajio"],
     "Bills": ["airtel", "jio", "electricity", "recharge", "broadband", "rent"],
